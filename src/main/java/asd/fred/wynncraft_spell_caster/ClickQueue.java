@@ -1,11 +1,11 @@
 package asd.fred.wynncraft_spell_caster;
 
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.network.ClientPlayNetworkHandler;
-import net.minecraft.network.packet.Packet;
-import net.minecraft.network.packet.c2s.play.HandSwingC2SPacket;
-import net.minecraft.network.packet.c2s.play.PlayerInteractItemC2SPacket;
-import net.minecraft.util.Hand;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientPacketListener;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ServerboundPunchPacket;
+import net.minecraft.network.protocol.game.ServerboundUseItemPacket;
+import net.minecraft.world.InteractionHand;
 
 import java.util.Collection;
 import java.util.concurrent.BlockingQueue;
@@ -16,8 +16,9 @@ public class ClickQueue {
     private static final AtomicBoolean running = new AtomicBoolean(true);
     private static final BlockingQueue<Boolean> queue = new LinkedBlockingQueue<>(); // 0 = left click, 1 = right click
 
-    public ClickQueue(MinecraftClient client) {
+    public ClickQueue(Minecraft client) {
         Thread click_thread = new Thread(new ClickExecutor(client));
+        click_thread.setDaemon(true);
         click_thread.start();
     }
 
@@ -30,7 +31,7 @@ public class ClickQueue {
     }
 
     public int time_remaining() {
-        MinecraftClient client = MinecraftClient.getInstance();
+        Minecraft client = Minecraft.getInstance();
 
         int time = 0;
         for (boolean click : queue.stream().toList()) {
@@ -53,26 +54,26 @@ public class ClickQueue {
 
 
     private static class ClickExecutor implements Runnable {
-        private final MinecraftClient client;
+        private final Minecraft client;
 
-        public ClickExecutor(MinecraftClient client) {
+        public ClickExecutor(Minecraft client) {
             this.client = client;
         }
 
         private void sendPacket(Packet<?> packet) {
-            ClientPlayNetworkHandler network_handler = client.getNetworkHandler();
+            ClientPacketListener network_handler = client.getConnection();
             if (network_handler == null)
                 WynncraftSpellCasterClient.logger.error("network handler is null");
             else
-                network_handler.sendPacket(packet);
+                network_handler.send(packet);
         }
 
         private void sendAttackPacket() {
-            sendPacket(new HandSwingC2SPacket(Hand.MAIN_HAND));
+            sendPacket(ServerboundPunchPacket.INSTANCE);
         }
 
         private void sendUsePacket() {
-            sendPacket(new PlayerInteractItemC2SPacket(Hand.MAIN_HAND, 0, client.player.getYaw(), client.player.getPitch()));
+            sendPacket(new ServerboundUseItemPacket(InteractionHand.MAIN_HAND, 0, client.player.getYRot(), client.player.getXRot()));
         }
 
         private void execute_next_click(boolean next_click) throws InterruptedException {

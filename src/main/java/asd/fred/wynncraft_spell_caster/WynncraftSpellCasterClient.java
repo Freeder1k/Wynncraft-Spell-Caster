@@ -3,12 +3,11 @@ package asd.fred.wynncraft_spell_caster;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.option.KeyBinding;
-import net.minecraft.client.util.InputUtil;
-import net.minecraft.util.Identifier;
-import org.lwjgl.glfw.GLFW;
+import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.KeyMapping;
+import com.mojang.blaze3d.platform.InputConstants;
+import net.minecraft.resources.Identifier;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -24,8 +23,8 @@ public class WynncraftSpellCasterClient implements ClientModInitializer, ClientL
     private static final List<Boolean> spell4_clicks = Arrays.asList(true, true, false);
     private static final List<Boolean> melee_clicks = List.of(false);
     private static boolean check_melee = true;
-    public static KeyBinding spell1_key, spell2_key, spell3_key, spell4_key, melee_key;
-    public static KeyBinding config_key;
+    public static KeyMapping spell1_key, spell2_key, spell3_key, spell4_key, melee_key;
+    public static KeyMapping config_key;
     public static Config.ConfigData config_data;
     public static ClickQueue clickQueue;
 
@@ -39,20 +38,20 @@ public class WynncraftSpellCasterClient implements ClientModInitializer, ClientL
     }
 
     @Override
-    public void onClientStarted(MinecraftClient client) {
+    public void onClientStarted(Minecraft client) {
         clickQueue = new ClickQueue(client);
     }
 
     @Override
-    public void onClientStopping(MinecraftClient client) {
+    public void onClientStopping(Minecraft client) {
         clickQueue.stop();
     }
 
     @Override
-    public void onEndTick(MinecraftClient client) {
-        if (config_key.isPressed()) {
-            config_key.setPressed(false);
-            client.setScreen(Config.createConfigScreen(client.currentScreen));
+    public void onEndTick(Minecraft client) {
+        if (config_key.isDown()) {
+            config_key.setDown(false);
+            client.gui.setScreen(Config.createConfigScreen(client.gui.screen()));
         }
 
         checkSpellKey(spell1_key, spell1_clicks, false);
@@ -62,31 +61,31 @@ public class WynncraftSpellCasterClient implements ClientModInitializer, ClientL
         if (check_melee)
             checkSpellKey(melee_key, melee_clicks, config_data.repeat_melee);
         // Wait a tick between melee checks
-        if (melee_key.isPressed())
+        if (melee_key.isDown())
             check_melee = !check_melee;
         else
             check_melee = true;
     }
 
     private void registerKeybinds() {
-        KeyBinding.Category category = KeyBinding.Category.create(Identifier.of("wynncraft-spell-caster", "spell"));
+        KeyMapping.Category category = KeyMapping.Category.register(Identifier.fromNamespaceAndPath("wynncraft-spell-caster", "spell"));
 
-        config_key = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.wynncraft-spell-caster.config", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, category));
+        config_key = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.wynncraft-spell-caster.config", InputConstants.UNKNOWN.getValue(), category));
 
-        spell1_key = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.wynncraft-spell-caster.spell.first", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, category));
-        spell2_key = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.wynncraft-spell-caster.spell.second", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, category));
-        spell3_key = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.wynncraft-spell-caster.spell.third", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, category));
-        spell4_key = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.wynncraft-spell-caster.spell.fourth", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, category));
-        melee_key = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.wynncraft-spell-caster.spell.melee", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, category));
+        spell1_key = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.wynncraft-spell-caster.spell.first", InputConstants.UNKNOWN.getValue(), category));
+        spell2_key = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.wynncraft-spell-caster.spell.second", InputConstants.UNKNOWN.getValue(), category));
+        spell3_key = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.wynncraft-spell-caster.spell.third", InputConstants.UNKNOWN.getValue(), category));
+        spell4_key = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.wynncraft-spell-caster.spell.fourth", InputConstants.UNKNOWN.getValue(), category));
+        melee_key = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.wynncraft-spell-caster.spell.melee", InputConstants.UNKNOWN.getValue(), category));
     }
 
-    private void checkSpellKey(KeyBinding spell_key, Collection<Boolean> spell_clicks, boolean repeatable) {
-        if (spell_key.isPressed()) {
+    private void checkSpellKey(KeyMapping spell_key, Collection<Boolean> spell_clicks, boolean repeatable) {
+        if (spell_key.isDown()) {
             if (clickQueue.isEmpty())
                 clickQueue.add_clicks(spell_clicks);
 
             if (!repeatable)
-                spell_key.setPressed(false);
+                spell_key.setDown(false);
         }
     }
 }

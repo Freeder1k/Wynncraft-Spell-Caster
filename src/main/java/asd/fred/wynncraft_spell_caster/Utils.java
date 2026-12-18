@@ -1,21 +1,21 @@
 package asd.fred.wynncraft_spell_caster;
 
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.tooltip.TooltipType;
-import net.minecraft.text.Text;
+import net.minecraft.client.Minecraft;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.network.chat.Component;
 
 import java.util.List;
 
 public class Utils {
-    public static boolean isArcher(MinecraftClient client) {
+    public static boolean isArcher(Minecraft client) {
         assert client.player != null;
-        ItemStack heldItem = client.player.getMainHandStack();
+        ItemStack heldItem = client.player.getMainHandItem();
 
-        List<Text> tooltip = heldItem.getTooltip(Item.TooltipContext.DEFAULT, client.player, TooltipType.BASIC);
+        List<Component> tooltip = heldItem.getTooltipLines(Item.TooltipContext.EMPTY, client.player, TooltipFlag.NORMAL);
 
-        for (Text line : tooltip) {
+        for (Component line : tooltip) {
             if (line.getString().contains("Archer/Hunter"))
                 return true;
         }
