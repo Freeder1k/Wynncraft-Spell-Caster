@@ -4,9 +4,9 @@ import com.google.gson.Gson;
 import me.shedaniel.clothconfig2.api.ConfigBuilder;
 import me.shedaniel.clothconfig2.api.ConfigCategory;
 import me.shedaniel.clothconfig2.api.ConfigEntryBuilder;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.text.Text;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.Component;
 
 import java.io.FileReader;
 import java.io.FileWriter;
@@ -16,7 +16,7 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 
 public class Config {
-    private static final Path config_dir = Paths.get(MinecraftClient.getInstance().runDirectory.getPath() + "/config");
+    private static final Path config_dir = Paths.get(Minecraft.getInstance().gameDirectory.getPath() + "/config");
     private static final Path config_file = Paths.get(config_dir + "/wynncraft-spell-caster.json");
     private static ConfigData config_data;
 
@@ -48,38 +48,38 @@ public class Config {
     }
 
     public static Screen createConfigScreen(Screen parent) {
-        ConfigBuilder builder = ConfigBuilder.create().setParentScreen(parent).setTitle(Text.translatable("screen.wynncraft-spell-caster.config.title"));
+        ConfigBuilder builder = ConfigBuilder.create().setParentScreen(parent).setTitle(Component.translatable("screen.wynncraft-spell-caster.config.title"));
 
-        ConfigCategory general = builder.getOrCreateCategory(Text.translatable("config.wynncraft-spell-caster.category.general"));
+        ConfigCategory general = builder.getOrCreateCategory(Component.translatable("config.wynncraft-spell-caster.category.general"));
 
         ConfigEntryBuilder entryBuilder = builder.entryBuilder();
 
         general.addEntry(entryBuilder.startIntField(
-                                Text.translatable("config.wynncraft-spell-caster.option.left-interval-ms"),
+                                Component.translatable("config.wynncraft-spell-caster.option.left-interval-ms"),
                                 config_data.left_interval_ms
                         )
                         .setDefaultValue(100)
-                        .setTooltip(Text.translatable("config.wynncraft-spell-caster.option.left-interval-ms-tooltip"))
+                        .setTooltip(Component.translatable("config.wynncraft-spell-caster.option.left-interval-ms-tooltip"))
                         .setSaveConsumer(newValue -> config_data.left_interval_ms = newValue)
                         .build()
         );
 
         general.addEntry(entryBuilder.startIntField(
-                                Text.translatable("config.wynncraft-spell-caster.option.right-interval-ms"),
+                                Component.translatable("config.wynncraft-spell-caster.option.right-interval-ms"),
                                 config_data.right_interval_ms
                         )
                         .setDefaultValue(100)
-                        .setTooltip(Text.translatable("config.wynncraft-spell-caster.option.right-interval-ms-tooltip"))
+                        .setTooltip(Component.translatable("config.wynncraft-spell-caster.option.right-interval-ms-tooltip"))
                         .setSaveConsumer(newValue -> config_data.right_interval_ms = newValue)
                         .build()
         );
 
         general.addEntry(entryBuilder.startBooleanToggle(
-                                Text.translatable("config.wynncraft-spell-caster.option.repeat-melee"),
+                                Component.translatable("config.wynncraft-spell-caster.option.repeat-melee"),
                                 config_data.repeat_melee
                         )
                         .setDefaultValue(false)
-                        .setTooltip(Text.translatable("config.wynncraft-spell-caster.option.repeat-melee-tooltip"))
+                        .setTooltip(Component.translatable("config.wynncraft-spell-caster.option.repeat-melee-tooltip"))
                         .setSaveConsumer(newValue -> config_data.repeat_melee = newValue)
                         .build()
         );
